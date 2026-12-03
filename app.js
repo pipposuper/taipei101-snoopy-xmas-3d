@@ -39,8 +39,6 @@ class App {
     this._initSystems();
     this._bindUI();
     this._renderSidebar();
-    this._pushLog('歡迎來到台北 101 史努比《夢想樂章》3D 耶誕導覽！', '#f59e0b');
-    this._pushLog('點選任一座六角浮島即可飛入近看燈飾與聆聽導覽。', '#e85d3f');
 
     this.clock = new THREE.Clock();
     this._animate();
@@ -114,7 +112,7 @@ class App {
     this.env.setTimeOfDay('night');
 
     this.world = new WorldBuilder(this.scene, this.env);
-    this.sim = new SimulationSystem(this.scene, this.world, (msg, col) => this._pushLog(msg, col));
+    this.sim = new SimulationSystem(this.scene, this.world);
 
     this.audio = new AudioController((status) => {
       const bgmBtn = document.getElementById('btn-bgm');
@@ -226,14 +224,6 @@ class App {
       const idx = ISLANDS.findIndex((i) => i.id === this.state.selectedIslandId);
       const next = ISLANDS[(idx + 1) % ISLANDS.length];
       this.selectIsland(next.id);
-    });
-
-    // Collapsible City Log
-    document.getElementById('btn-toggle-log')?.addEventListener('click', () => {
-      const box = document.getElementById('city-log');
-      const chev = document.getElementById('log-chevron');
-      box.classList.toggle('collapsed');
-      if (chev) chev.textContent = box.classList.contains('collapsed') ? '▸' : '▾';
     });
 
     // Category filter pills
@@ -433,13 +423,6 @@ class App {
     }
 
     drawer.classList.remove('hidden');
-    // Auto-collapse City Log so it never overlaps the detail drawer
-    const logBox = document.getElementById('city-log');
-    const chev = document.getElementById('log-chevron');
-    if (logBox && !logBox.classList.contains('collapsed')) {
-      logBox.classList.add('collapsed');
-      if (chev) chev.textContent = '▸';
-    }
   }
 
   _renderSidebar() {
@@ -523,21 +506,8 @@ class App {
     }
   }
 
-  _pushLog(message, accentColor = '#db6a41') {
-    const host = document.getElementById('log-list');
-    if (!host) return;
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-
-    const li = document.createElement('li');
-    li.className = 'log-item';
-    li.innerHTML = `<span class="log-time" style="color:${accentColor}">${hh}:${mm}:${ss}</span><span>${message}</span>`;
-    host.prepend(li);
-    while (host.children.length > 16) {
-      host.removeChild(host.lastChild);
-    }
+  _pushLog() {
+    // City log removed per user request
   }
 
   flyTo(pos, target) {
