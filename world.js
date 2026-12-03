@@ -157,11 +157,41 @@ export class WorldBuilder {
         roughness: 0.12,
         metalness: 0.25,
       }),
-      white: new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 0.32 }),
-      snoopyWhite: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28 }),
-      snoopyBlack: new THREE.MeshStandardMaterial({ color: 0x18171c, roughness: 0.36 }),
-      snoopyRed: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34 }),
-      woodstockYellow: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.34 }),
+      white: new THREE.MeshStandardMaterial({
+        color: 0xfffaf2,
+        emissive: new THREE.Color(0xfff5e4),
+        emissiveIntensity: 0.16,
+        roughness: 0.34,
+      }),
+      snoopyWhite: new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: new THREE.Color(0xfffdf8),
+        emissiveIntensity: 0.36,
+        roughness: 0.42,
+      }),
+      snoopyBlack: new THREE.MeshStandardMaterial({
+        color: 0x16161a,
+        roughness: 0.22,
+        metalness: 0.08,
+      }),
+      snoopyBlush: new THREE.MeshStandardMaterial({
+        color: 0xffa6b8,
+        emissive: new THREE.Color(0xff7aa2),
+        emissiveIntensity: 0.25,
+        roughness: 0.55,
+      }),
+      snoopyRed: new THREE.MeshStandardMaterial({
+        color: 0xef233c,
+        emissive: new THREE.Color(0x7f111f),
+        emissiveIntensity: 0.28,
+        roughness: 0.32,
+      }),
+      woodstockYellow: new THREE.MeshStandardMaterial({
+        color: 0xffe033,
+        emissive: new THREE.Color(0xd99b00),
+        emissiveIntensity: 0.38,
+        roughness: 0.35,
+      }),
       wood: new THREE.MeshStandardMaterial({ color: 0x8b5a3c, roughness: 0.78 }),
       woodLight: new THREE.MeshStandardMaterial({ color: 0xc9966b, roughness: 0.68 }),
       pineGreen: new THREE.MeshStandardMaterial({ color: 0x1f6e4a, roughness: 0.72 }),
@@ -483,141 +513,246 @@ export class WorldBuilder {
   _createSnoopy(scale = 1, pose = 'stand') {
     const g = new THREE.Group();
 
-    const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.11, 0.16, 6, 10),
+    // Plump huggable pear-shaped torso + cute oval black spot on back + tiny upturned tail
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), this.mats.snoopyWhite);
+    belly.scale.set(0.95, 1.18, 0.94);
+    belly.position.set(0, 0.205, 0);
+    belly.castShadow = true;
+    g.add(belly);
+
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), this.mats.snoopyWhite);
+    chest.position.set(0, 0.31, 0.01);
+    g.add(chest);
+
+    // Iconic oval black spot on Snoopy's back
+    const backSpot = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), this.mats.snoopyBlack);
+    backSpot.scale.set(0.88, 1.15, 0.38);
+    backSpot.position.set(0, 0.23, -0.115);
+    g.add(backSpot);
+
+    // Cute tiny upturned tail
+    const tail = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.022, 0.07, 5, 8),
       this.mats.snoopyWhite
     );
-    body.position.y = 0.22;
-    body.castShadow = true;
-    g.add(body);
+    tail.position.set(0, 0.14, -0.135);
+    tail.rotation.x = -0.65;
+    g.add(tail);
 
+    // Snug vibrant red collar
     const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.09, 0.022, 6, 12),
+      new THREE.TorusGeometry(0.082, 0.022, 8, 18),
       this.mats.snoopyRed
     );
     collar.rotation.x = Math.PI / 2;
-    collar.position.y = 0.35;
+    collar.position.set(0, 0.365, 0.005);
     g.add(collar);
 
+    // ==================== Iconic Adorable Snoopy Head ====================
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.47, 0);
+    headGroup.position.set(0, 0.505, 0.01);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), this.mats.snoopyWhite);
-    head.castShadow = true;
-    headGroup.add(head);
+    // Smooth round cranium (back of head)
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 16), this.mats.snoopyWhite);
+    cranium.scale.set(0.92, 1.04, 0.96);
+    cranium.position.set(0, 0.01, -0.025);
+    cranium.castShadow = true;
+    headGroup.add(cranium);
 
-    const snout = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.075, 0.11, 6, 10),
-      this.mats.snoopyWhite
-    );
-    snout.rotation.x = Math.PI / 2;
-    snout.position.set(0, -0.02, 0.12);
+    // Chubby plump rounded snout seamlessly extending forward (classic Snoopy peanut silhouette!)
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 16), this.mats.snoopyWhite);
+    snout.scale.set(0.84, 0.78, 1.24);
+    snout.position.set(0, -0.015, 0.115);
+    snout.castShadow = true;
     headGroup.add(snout);
 
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), this.mats.snoopyBlack);
-    nose.position.set(0, 0.0, 0.21);
+    // Soft round chin bridge under snout
+    const cheekFill = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), this.mats.snoopyWhite);
+    cheekFill.scale.set(0.95, 0.72, 0.95);
+    cheekFill.position.set(0, -0.045, 0.055);
+    headGroup.add(cheekFill);
+
+    // Big glossy oval black nose right at the upturned snout tip!
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 12), this.mats.snoopyBlack);
+    nose.scale.set(1.05, 0.88, 0.92);
+    nose.position.set(0, 0.018, 0.268);
     headGroup.add(nose);
 
+    // Cute expressive vertical-oval black eyes + tiny white specular highlights + rosy cheeks!
     for (const sx of [-1, 1]) {
-      const ear = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.046, 0.125, 5, 8),
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), this.mats.snoopyBlack);
+      eye.scale.set(0.75, 1.38, 0.6);
+      eye.position.set(sx * 0.056, 0.068, 0.112);
+      headGroup.add(eye);
+
+      // Tiny bright eye sparkle
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 6), this.mats.snoopyWhite);
+      glint.position.set(sx * 0.058, 0.078, 0.124);
+      headGroup.add(glint);
+
+      // Gentle soft happy eyebrow
+      const brow = new THREE.Mesh(
+        new THREE.TorusGeometry(0.022, 0.0042, 6, 10, Math.PI * 0.72),
         this.mats.snoopyBlack
       );
-      ear.position.set(sx * 0.125, -0.04, -0.02);
-      ear.rotation.z = sx * 0.22;
-      headGroup.add(ear);
+      brow.position.set(sx * 0.056, 0.114, 0.098);
+      brow.rotation.z = sx * -0.15;
+      headGroup.add(brow);
+
+      // Subtle cute rosy blush
+      const blush = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), this.mats.snoopyBlush);
+      blush.scale.set(1.2, 0.65, 0.35);
+      blush.position.set(sx * 0.088, -0.012, 0.125);
+      headGroup.add(blush);
     }
+
+    // Sweet happy curved Peanuts smile tucked cleanly under snout!
+    const smileCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.075, -0.038, 0.135),
+      new THREE.Vector3(0, -0.062, 0.175),
+      new THREE.Vector3(0.075, -0.038, 0.135),
+    ]);
+    const smile = new THREE.Mesh(
+      new THREE.TubeGeometry(smileCurve, 14, 0.0075, 6, false),
+      this.mats.snoopyBlack
+    );
+    headGroup.add(smile);
+
+    // Plush teardrop-shaped floppy black ears (narrow at top, chubby rounded bottom!)
+    for (const sx of [-1, 1]) {
+      const earGroup = new THREE.Group();
+      earGroup.position.set(sx * 0.122, 0.02, -0.03);
+      earGroup.rotation.z = sx * 0.24;
+      earGroup.rotation.x = 0.08;
+
+      const earUpper = new THREE.Mesh(
+        new THREE.SphereGeometry(0.05, 12, 10),
+        this.mats.snoopyBlack
+      );
+      earUpper.scale.set(0.58, 1.3, 0.85);
+      earUpper.position.y = -0.04;
+      earGroup.add(earUpper);
+
+      const earLobe = new THREE.Mesh(
+        new THREE.SphereGeometry(0.066, 14, 12),
+        this.mats.snoopyBlack
+      );
+      earLobe.scale.set(0.55, 1.15, 0.92);
+      earLobe.position.set(sx * 0.012, -0.115, 0.005);
+      earGroup.add(earLobe);
+
+      headGroup.add(earGroup);
+    }
+
+    // ==================== Poses & Accessories ====================
+    const makeCuteArm = (sx, rx, rz, py = 0.28, pz = 0.04) => {
+      const arm = new THREE.Group();
+      const limb = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.032, 0.105, 6, 10),
+        this.mats.snoopyWhite
+      );
+      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), this.mats.snoopyWhite);
+      paw.position.y = -0.075;
+      arm.add(limb, paw);
+      arm.position.set(sx * 0.135, py, pz);
+      arm.rotation.set(rx, 0, rz);
+      return arm;
+    };
 
     if (pose === 'happyDance') {
       // Iconic tilted-back joyful Snoopy Happy Dance!
-      headGroup.rotation.x = -0.35;
-      for (const sx of [-1, 1]) {
-        const arm = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.028, 0.12, 4, 6),
-          this.mats.snoopyWhite
-        );
-        arm.position.set(sx * 0.15, 0.28, 0.03);
-        arm.rotation.z = sx * -0.95;
-        g.add(arm);
-      }
+      headGroup.rotation.x = -0.32;
+      g.add(makeCuteArm(-1, 0.15, 1.05, 0.29, 0.03));
+      g.add(makeCuteArm(1, 0.15, -1.05, 0.29, 0.03));
     } else if (pose === 'sax') {
       // Sitting on top of piano playing golden saxophone!
+      headGroup.rotation.x = -0.08;
+      g.add(makeCuteArm(-1, 1.05, 0.22, 0.28, 0.07));
+      g.add(makeCuteArm(1, 1.05, -0.22, 0.28, 0.07));
+
       const saxBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.032, 0.22, 8),
+        new THREE.CylinderGeometry(0.018, 0.032, 0.24, 10),
         this.mats.goldMetal
       );
-      saxBody.position.set(0.04, 0.31, 0.16);
-      saxBody.rotation.x = 0.45;
+      saxBody.position.set(0.02, 0.31, 0.21);
+      saxBody.rotation.x = 0.48;
       const saxBell = new THREE.Mesh(
-        new THREE.ConeGeometry(0.055, 0.09, 10),
+        new THREE.ConeGeometry(0.058, 0.095, 12),
         this.mats.neonGold
       );
-      saxBell.position.set(0.04, 0.24, 0.24);
-      saxBell.rotation.x = -0.5;
+      saxBell.position.set(0.02, 0.23, 0.29);
+      saxBell.rotation.x = -0.45;
       g.add(saxBody, saxBell);
     } else if (pose === 'skaterDJ') {
-      // Black-and-yellow DJ headphones with pink accent + red/black roller skates with yellow wheels!
+      // Cute black-and-yellow DJ headphones with bright pink ear cushion (matching ELLE photo 1!)
       const band = new THREE.Mesh(
-        new THREE.TorusGeometry(0.145, 0.022, 6, 14, Math.PI),
+        new THREE.TorusGeometry(0.152, 0.02, 8, 18, Math.PI),
         this.mats.snoopyBlack
       );
+      band.position.set(0, 0.025, -0.015);
       headGroup.add(band);
-      for (const sx of [-0.145, 0.145]) {
-        const cup = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.068, 0.068, 0.042, 12),
+      for (const sx of [-0.15, 0.15]) {
+        const cupOuter = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.072, 0.072, 0.044, 14),
           this.mats.woodstockYellow
         );
-        cup.rotation.z = Math.PI / 2;
-        cup.position.set(sx, 0, 0);
-        const rim = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.045, 0.045, 0.048, 10),
+        cupOuter.rotation.z = Math.PI / 2;
+        cupOuter.position.set(sx, 0.02, -0.015);
+        const cupInner = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.046, 0.046, 0.05, 12),
           this.mats.neonPink
         );
-        rim.rotation.z = Math.PI / 2;
-        rim.position.set(sx, 0, 0);
-        headGroup.add(cup, rim);
+        cupInner.rotation.z = Math.PI / 2;
+        cupInner.position.set(sx, 0.02, -0.015);
+        headGroup.add(cupOuter, cupInner);
       }
 
-      // Red roller skates + yellow wheels (right leg kicked back dynamically!)
-      const frontSkate = new THREE.Group();
-      frontSkate.position.set(-0.04, 0.04, 0.04);
-      const shoe1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.18), this.mats.snoopyRed);
-      frontSkate.add(shoe1);
-      for (const wz of [-0.06, 0.06]) {
-        const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.026, 0.026, 0.11, 8),
-          this.mats.woodstockYellow
-        );
-        wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(0, -0.04, wz);
-        frontSkate.add(wheel);
-      }
+      // Red roller skates with yellow wheels (one leg kicked back happily!)
+      const makeSkate = () => {
+        const sk = new THREE.Group();
+        const boot = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.09, 6, 10), this.mats.snoopyRed);
+        boot.rotation.x = Math.PI / 2;
+        boot.position.y = 0.01;
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.16), this.mats.snoopyBlack);
+        plate.position.y = -0.032;
+        sk.add(boot, plate);
+        for (const wz of [-0.055, 0.055]) {
+          const wheel = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.028, 0.028, 0.105, 10),
+            this.mats.woodstockYellow
+          );
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(0, -0.052, wz);
+          sk.add(wheel);
+        }
+        return sk;
+      };
+
+      const frontSkate = makeSkate();
+      frontSkate.position.set(-0.045, 0.06, 0.04);
       g.add(frontSkate);
 
-      const backSkate = frontSkate.clone();
-      backSkate.position.set(0.08, 0.14, -0.14);
-      backSkate.rotation.x = 0.65;
+      const backSkate = makeSkate();
+      backSkate.position.set(0.085, 0.16, -0.14);
+      backSkate.rotation.x = 0.62;
       g.add(backSkate);
 
-      // Outstretched balance arms
-      for (const sx of [-1, 1]) {
-        const arm = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.028, 0.12, 4, 6),
-          this.mats.snoopyWhite
-        );
-        arm.position.set(sx * 0.14, 0.27, 0.04);
-        arm.rotation.z = sx * -0.8;
-        g.add(arm);
-      }
+      g.add(makeCuteArm(-1, 0.1, 0.85, 0.28, 0.04));
+      g.add(makeCuteArm(1, 0.1, -0.85, 0.28, 0.04));
+    } else {
+      g.add(makeCuteArm(-1, 0.15, 0.35, 0.27, 0.03));
+      g.add(makeCuteArm(1, 0.15, -0.35, 0.27, 0.03));
     }
 
+    // Plump rounded cartoon beagle paws/feet (non-skating poses)
     if (pose !== 'skaterDJ') {
-      for (const sx of [-0.06, 0.06]) {
+      for (const sx of [-0.068, 0.068]) {
         const foot = new THREE.Mesh(
-          new THREE.BoxGeometry(0.08, 0.05, 0.15),
+          new THREE.SphereGeometry(0.058, 12, 10),
           this.mats.snoopyWhite
         );
-        foot.position.set(sx, 0.04, 0.03);
+        foot.scale.set(0.85, 0.62, 1.48);
+        foot.position.set(sx, 0.038, 0.045);
         g.add(foot);
       }
     }
@@ -629,13 +764,49 @@ export class WorldBuilder {
 
   _createWoodstock(scale = 1) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), this.mats.woodstockYellow);
-    body.position.y = 0.08;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), this.mats.woodstockYellow);
-    head.position.set(0, 0.17, 0.02);
-    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 6), this.mats.woodstockYellow);
-    beak.rotation.x = Math.PI / 2;
-    beak.position.set(0, 0.17, 0.09);
+    const body = new THREE.Mesh(
+      new THREE.SphereGeometry(0.072, 12, 10),
+      this.mats.woodstockYellow
+    );
+    body.scale.set(0.95, 1.15, 0.92);
+    body.position.y = 0.085;
+
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 12, 10),
+      this.mats.woodstockYellow
+    );
+    head.scale.set(0.92, 0.96, 1.18);
+    head.position.set(0, 0.185, 0.025);
+
+    // Cute signature spiky tuft feathers on Woodstock's head!
+    for (const [fx, fy, rz] of [
+      [-0.02, 0.26, 0.35],
+      [0.0, 0.275, 0.0],
+      [0.02, 0.26, -0.35],
+    ]) {
+      const feather = new THREE.Mesh(
+        new THREE.ConeGeometry(0.016, 0.06, 6),
+        this.mats.woodstockYellow
+      );
+      feather.position.set(fx, fy, -0.01);
+      feather.rotation.z = rz;
+      g.add(feather);
+    }
+
+    // Tiny glossy eyes + cheerful beak
+    for (const sx of [-0.032, 0.032]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 6), this.mats.snoopyBlack);
+      eye.position.set(sx, 0.2, 0.095);
+      g.add(eye);
+    }
+
+    const beak = new THREE.Mesh(
+      new THREE.SphereGeometry(0.032, 8, 8),
+      this.mats.woodstockYellow
+    );
+    beak.scale.set(0.75, 0.65, 1.55);
+    beak.position.set(0, 0.175, 0.115);
+
     g.add(body, head, beak);
     g.scale.setScalar(scale);
     return g;
@@ -643,36 +814,83 @@ export class WorldBuilder {
 
   _createPeanutsFriend(shirtColor, hairColor, scale = 1, pose = 'dance') {
     const g = new THREE.Group();
-    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.48 });
+    const shirtMat = new THREE.MeshStandardMaterial({
+      color: shirtColor,
+      emissive: new THREE.Color(shirtColor),
+      emissiveIntensity: 0.22,
+      roughness: 0.45,
+    });
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0xffe0c4,
+      emissive: new THREE.Color(0xffcfa8),
+      emissiveIntensity: 0.22,
+      roughness: 0.52,
+    });
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.27, 10), shirtMat);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.132, 0.27, 12), shirtMat);
     torso.position.y = 0.19;
     torso.castShadow = true;
 
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0xffd7b5, roughness: 0.55 })
-    );
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), skinMat);
     head.position.y = 0.43;
     head.castShadow = true;
 
+    // Cute cartoon eyes, rosy cheeks & happy smile!
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), this.mats.snoopyBlack);
+      eye.position.set(sx * 0.048, 0.445, 0.132);
+      g.add(eye);
+
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), this.mats.snoopyBlush);
+      cheek.scale.set(1.2, 0.65, 0.35);
+      cheek.position.set(sx * 0.078, 0.41, 0.118);
+      g.add(cheek);
+    }
+
+    const smileCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.04, 0.395, 0.132),
+      new THREE.Vector3(0, 0.378, 0.144),
+      new THREE.Vector3(0.04, 0.395, 0.132),
+    ]);
+    g.add(
+      new THREE.Mesh(
+        new THREE.TubeGeometry(smileCurve, 10, 0.006, 5, false),
+        this.mats.snoopyBlack
+      )
+    );
+
     if (hairColor !== null) {
       const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.146, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
-        new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.6 })
+        new THREE.SphereGeometry(0.152, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.55 })
       );
-      hair.position.y = 0.45;
+      hair.position.y = 0.455;
       g.add(hair);
+    } else {
+      // Charlie Brown's iconic curly forehead squiggle + black shirt band!
+      const curl = new THREE.Mesh(
+        new THREE.TorusGeometry(0.024, 0.007, 6, 12, Math.PI * 1.4),
+        this.mats.snoopyBlack
+      );
+      curl.position.set(0, 0.51, 0.132);
+      g.add(curl);
+
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.118, 0.126, 0.05, 12),
+        this.mats.snoopyBlack
+      );
+      band.position.y = 0.17;
+      g.add(band);
     }
 
     for (const sx of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.11, 4, 6), shirtMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.11, 5, 8), shirtMat);
       if (pose === 'piano') {
         arm.position.set(sx * 0.1, 0.25, 0.09);
         arm.rotation.x = Math.PI / 2.3;
       } else {
-        arm.position.set(sx * 0.13, 0.28, 0.02);
-        arm.rotation.z = sx * -0.65;
+        arm.position.set(sx * 0.135, 0.28, 0.02);
+        arm.rotation.z = sx * -0.68;
       }
       g.add(arm);
     }
