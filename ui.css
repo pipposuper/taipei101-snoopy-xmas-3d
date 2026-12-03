@@ -195,6 +195,20 @@ body {
   background: rgba(255, 255, 255, 0.24);
 }
 
+.backdrop-tag {
+  pointer-events: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(20, 25, 35, 0.58);
+  border: 1px solid rgba(252, 234, 139, 0.4);
+  color: #fcea8b;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
 /* Top-Left Brand HUD */
 .hud-brand {
   position: absolute;

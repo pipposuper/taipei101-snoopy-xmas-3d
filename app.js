@@ -8,27 +8,16 @@ import { SimulationSystem } from './simulation.js';
 import { AudioController } from './audio.js';
 
 const OVERVIEW_CAM = {
-  pos: new THREE.Vector3(0.5, 14.5, 19.8),
-  target: new THREE.Vector3(0.1, 0.7, 0.8),
+  pos: new THREE.Vector3(0.4, 8.8, 10.6),
+  target: new THREE.Vector3(-0.8, 1.1, -1.2),
 };
 
 const TOPDOWN_CAM = {
-  pos: new THREE.Vector3(0.2, 24.5, 4.5),
-  target: new THREE.Vector3(0.2, 0.2, 0.5),
+  pos: new THREE.Vector3(-0.6, 15.2, 2.2),
+  target: new THREE.Vector3(-0.6, 0.2, -1.2),
 };
 
-const TOUR_ORDER = [
-  'snoopy-piano',
-  'snoopy-disco',
-  'peanuts-popup',
-  'snoopy-xinyi-arch',
-  'snoopy-ball',
-  'snoopy-melody-ave',
-  'mall-4f-castle',
-  'obs-89f-forest',
-  'obs-101f-garden',
-  'taipei-101-tower',
-];
+const TOUR_ORDER = ['snoopy-piano', 'snoopy-disco', 'snoopy-ball'];
 
 class App {
   constructor() {
@@ -342,13 +331,10 @@ class App {
     this.world.setSelectedIsland(islandId);
     this.sim.highlightForIsland(islandId);
 
-    // Fly camera gently toward island with nice elevated angle
+    // Fly camera gently toward island with nice elevated close-up angle
     const target = item.pos.clone();
-    target.y = Math.min(2.2, item.maxY * 0.45);
-    const camOffset =
-      islandId === 'taipei-101-tower'
-        ? new THREE.Vector3(4.8, 6.2, 7.6)
-        : new THREE.Vector3(3.4, 4.1, 5.4);
+    target.y = Math.min(1.6, item.maxY * 0.45);
+    const camOffset = new THREE.Vector3(2.8, 3.4, 4.6);
     this.flyTo(item.pos.clone().add(camOffset), target);
 
     this._openDetailDrawer(item.data);

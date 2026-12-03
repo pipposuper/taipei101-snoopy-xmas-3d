@@ -23,7 +23,7 @@ export class SimulationSystem {
     this.logCooldown = 0;
 
     this._buildFlowArcs();
-    this._spawnWalkers(12);
+    this._spawnWalkers(6);
   }
 
   findShortestPath(startId, endId) {
