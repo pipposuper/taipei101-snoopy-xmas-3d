@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台北 101 史努比《夢想樂章》耶誕燈飾｜3D 六角浮島導覽</title>
+  <meta
+    name="description"
+    content="互動式 3D 微縮六角浮島導覽：一次逛遍台北 101 史努比《夢想樂章》14 座主題浮島、10 條賞燈動線、日夜四時段光影與語音導覽。"
+  />
+  <meta property="og:title" content="台北 101 史努比《夢想樂章》耶誕燈飾｜3D 互動導覽" />
+  <meta
+    property="og:description"
+    content="14 座立體微縮浮島 × 10 條賞燈動線 × 免費戶外打卡全攻略（2026/12/2 – 2027/3/2）"
+  />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./ui.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-theme="night">
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-badge">TAIPEI 101 × PEANUTS</div>
+      <h2>史努比《夢想樂章》3D 耶誕浮島</h2>
+      <p>正在點亮 14 座六角浮島與信義星光燈海…</p>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- 3D Viewport & CSS2D Labels -->
+  <main id="viewport">
+    <div id="canvas-wrap"></div>
+    <div id="labels"></div>
+
+    <!-- Top-Left Header Brand -->
+    <header class="hud-brand">
+      <div class="brand-kicker">TAIPEI 101 × PEANUTS · 2026/12/2 – 2027/3/2</div>
+      <h1>史努比《夢想樂章》耶誕燈飾</h1>
+      <p class="brand-sub">14 座立體微縮浮島 × 10 條賞燈動線 × 免費戶外打卡全攻略</p>
+      <div class="view-actions">
+        <button id="btn-overview" class="hud-chip" type="button" title="回到全景視角 (Esc)">
+          全景 <kbd>Esc</kbd>
+        </button>
+        <button id="btn-topdown" class="hud-chip" type="button" title="切換鳥瞰俯視視角">
+          鳥瞰
+        </button>
+        <button id="btn-tour" class="hud-chip accent" type="button" title="自動巡禮史努比必拍亮點">
+          ▶ 自動導覽
+        </button>
+        <button id="btn-share" class="hud-chip" type="button" title="複製分享連結">
+          🔗 分享
+        </button>
+      </div>
+    </header>
+
+    <!-- Top-Center Time-of-Day & BGM Bar -->
+    <nav class="time-bar" aria-label="日夜時段與配樂控制">
+      <button class="time-btn" data-time="dawn" type="button">清晨 <span>06:00</span></button>
+      <button class="time-btn" data-time="day" type="button">白天 <span>12:00</span></button>
+      <button class="time-btn" data-time="dusk" type="button">黃昏 <span>18:00</span></button>
+      <button class="time-btn active" data-time="night" type="button">夜晚 <span>21:00</span></button>
+      <span class="time-divider"></span>
+      <button id="btn-bgm" class="bgm-btn" type="button" title="開啟／關閉耶誕音樂盒配樂">
+        ♪ 耶誕配樂
+      </button>
+    </nav>
+
+    <!-- Left Floating Island Detail Drawer -->
+    <aside id="detail-drawer" class="detail-drawer hidden" aria-live="polite">
+      <div class="drawer-top">
+        <div class="drawer-meta">
+          <span id="detail-num" class="detail-num">01</span>
+          <span id="detail-cat" class="detail-cat">史努比燈飾</span>
+        </div>
+        <button id="btn-close-detail" class="icon-btn" type="button" aria-label="關閉詳情">✕</button>
+      </div>
+      <h2 id="detail-name" class="detail-name"></h2>
+      <p id="detail-subtitle" class="detail-subtitle"></p>
+
+      <div class="detail-loc">
+        <span id="detail-district"></span>
+        <span id="detail-transit"></span>
+      </div>
+
+      <div class="drawer-actions">
+        <button id="btn-narration" class="narration-btn" type="button">
+          🔊 播放語音導覽
+        </button>
+        <button id="btn-next-island" class="next-btn" type="button">
+          下一站 →
+        </button>
+      </div>
+
+      <p id="detail-summary" class="detail-summary"></p>
+
+      <div id="detail-items" class="detail-items"></div>
+
+      <div id="detail-flows-wrap" class="detail-flows-wrap">
+        <div class="section-label">串聯賞燈動線</div>
+        <div id="detail-flows" class="detail-flows"></div>
+      </div>
+    </aside>
+
+    <!-- Bottom-Left Collapsible City Log -->
+    <section id="city-log" class="city-log">
+      <button id="btn-toggle-log" class="log-header" type="button">
+        <span><i class="live-dot"></i> CITY LOG · 耶誕漫遊日誌</span>
+        <span id="log-chevron">▾</span>
+      </button>
+      <ul id="log-list" class="log-list"></ul>
+    </section>
+
+    <!-- Hint Pill -->
+    <div class="controls-hint">左鍵拖曳旋轉 · 滾輪縮放 · 點擊浮島或標籤進入導覽</div>
+  </main>
+
+  <!-- Right-Hand Search & Index Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="搜尋史努比、鋼琴、89F、4F…"
+          autocomplete="off"
+        />
+      </div>
+      <div id="category-pills" class="category-pills"></div>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="islands" type="button">
+          地標總覽 <span id="count-islands">14</span>
+        </button>
+        <button class="tab-btn" data-tab="flows" type="button">
+          賞燈動線 <span id="count-flows">10</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="sidebar-list" class="sidebar-list"></div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
